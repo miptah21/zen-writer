@@ -3273,35 +3273,64 @@ function AppContent() {
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "AppContent.useEffect": ()=>{
             if ("TURBOPACK compile-time truthy", 1) {
-                const savedTitle = window.localStorage.getItem('zen_title');
-                const savedContent = window.localStorage.getItem('zen_content');
-                const savedCurrentFile = window.localStorage.getItem('zen_currentFile');
-                const savedIsPreview = window.localStorage.getItem('zen_isPreview');
-                if (savedTitle) {
-                    const val = JSON.parse(savedTitle);
-                    setTitle(val);
-                    lastSavedTitleRef.current = val; // SYNC!
-                }
-                if (savedContent) {
-                    const val = JSON.parse(savedContent);
-                    setContent(val);
-                    lastSavedContentRef.current = val; // SYNC!
-                    // FIX: Calculate stats on hydration immediately (Fixes 0 stats on refresh)
-                    const text = val.trim();
-                    setStats({
-                        wordCount: text ? text.split(/\s+/).length : 0,
-                        charCount: text.length
-                    });
-                }
-                if (savedCurrentFile) {
-                    setCurrentFile(JSON.parse(savedCurrentFile));
-                }
-                if (savedIsPreview) setIsPreview(JSON.parse(savedIsPreview));
-                setIsHydrated(true); // Allow persistence to start
+                const checkBootId = {
+                    "AppContent.useEffect.checkBootId": async ()=>{
+                        try {
+                            // Fetch current server Boot ID
+                            const res = await fetch('/api/system/boot');
+                            const data = await res.json();
+                            const serverBootId = data.bootId;
+                            const clientBootId = window.localStorage.getItem('zen_bootId');
+                            // If Boot ID mismatch (Server Restarted), clear session state
+                            if (serverBootId !== clientBootId) {
+                                console.log("[Zen] Server Restart Detected. Clearing Session State.");
+                                window.localStorage.removeItem('zen_title');
+                                window.localStorage.removeItem('zen_content');
+                                window.localStorage.removeItem('zen_currentFile');
+                                // Update Boot ID
+                                window.localStorage.setItem('zen_bootId', serverBootId);
+                            } else {
+                                console.log("[Zen] Same Session Detected. Restoring State.");
+                                // Restore State (Browser Refresh)
+                                const savedTitle = window.localStorage.getItem('zen_title');
+                                const savedContent = window.localStorage.getItem('zen_content');
+                                const savedCurrentFile = window.localStorage.getItem('zen_currentFile');
+                                if (savedTitle) {
+                                    const val = JSON.parse(savedTitle);
+                                    setTitle(val);
+                                    lastSavedTitleRef.current = val;
+                                }
+                                if (savedContent) {
+                                    const val = JSON.parse(savedContent);
+                                    setContent(val);
+                                    lastSavedContentRef.current = val;
+                                    // Calc stats
+                                    const text = val.trim();
+                                    setStats({
+                                        wordCount: text ? text.split(/\s+/).length : 0,
+                                        charCount: text.length
+                                    });
+                                }
+                                if (savedCurrentFile) {
+                                    setCurrentFile(JSON.parse(savedCurrentFile));
+                                }
+                            }
+                            // Always restore non-document preferences
+                            const savedIsPreview = window.localStorage.getItem('zen_isPreview');
+                            if (savedIsPreview) setIsPreview(JSON.parse(savedIsPreview));
+                            setIsHydrated(true);
+                        } catch (e) {
+                            console.warn("[Zen] Failed to check boot ID, assuming clean start", e);
+                            setIsHydrated(true);
+                        }
+                    }
+                }["AppContent.useEffect.checkBootId"];
+                checkBootId();
             }
         }
     }["AppContent.useEffect"], []);
     // Persistence Effects
+    // [ENABLED] Doc state is persisted, but validated against Boot ID on load.
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "AppContent.useEffect": ()=>{
             if (isHydrated) window.localStorage.setItem('zen_title', JSON.stringify(title));
@@ -3705,7 +3734,7 @@ function AppContent() {
                 secondaryText: "Discard Changes"
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 366,
+                lineNumber: 396,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Sidebar$2f$Sidebar$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
@@ -3718,7 +3747,7 @@ function AppContent() {
                 refreshTrigger: refreshTrigger
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 390,
+                lineNumber: 420,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Layout$2f$Header$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Header"], {
@@ -3733,30 +3762,12 @@ function AppContent() {
                 isSidebarOpen: isSidebarOpen
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 400,
+                lineNumber: 430,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "w-full max-w-[720px] mx-auto pt-[100px] px-5 relative z-10",
-                children: isPreview ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Preview$2f$Preview$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Preview"], {
-                    title: title,
-                    content: content
-                }, void 0, false, {
-                    fileName: "[project]/src/App.tsx",
-                    lineNumber: 414,
-                    columnNumber: 13
-                }, this) : currentFile ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Editor$2f$Editor$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Editor"], {
-                    title: title,
-                    setTitle: setTitle,
-                    content: content,
-                    setContent: setContent,
-                    onStatsUpdate: setStats,
-                    onSave: ()=>handleSave()
-                }, void 0, false, {
-                    fileName: "[project]/src/App.tsx",
-                    lineNumber: 416,
-                    columnNumber: 13
-                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                children: !currentFile ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                     className: "flex flex-col items-center justify-center h-[60vh] text-muted opacity-50 select-none",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -3772,20 +3783,20 @@ function AppContent() {
                                     d: "M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"
                                 }, void 0, false, {
                                     fileName: "[project]/src/App.tsx",
-                                    lineNumber: 427,
+                                    lineNumber: 446,
                                     columnNumber: 21
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("polyline", {
                                     points: "13 2 13 9 20 9"
                                 }, void 0, false, {
                                     fileName: "[project]/src/App.tsx",
-                                    lineNumber: 428,
+                                    lineNumber: 447,
                                     columnNumber: 21
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/App.tsx",
-                            lineNumber: 426,
+                            lineNumber: 445,
                             columnNumber: 17
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -3793,7 +3804,7 @@ function AppContent() {
                             children: "Select a file or create a new one"
                         }, void 0, false, {
                             fileName: "[project]/src/App.tsx",
-                            lineNumber: 430,
+                            lineNumber: 449,
                             columnNumber: 17
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -3805,7 +3816,7 @@ function AppContent() {
                                     children: "New File"
                                 }, void 0, false, {
                                     fileName: "[project]/src/App.tsx",
-                                    lineNumber: 432,
+                                    lineNumber: 451,
                                     columnNumber: 22
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -3814,30 +3825,48 @@ function AppContent() {
                                     children: "Open Sidebar"
                                 }, void 0, false, {
                                     fileName: "[project]/src/App.tsx",
-                                    lineNumber: 435,
+                                    lineNumber: 454,
                                     columnNumber: 22
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/App.tsx",
-                            lineNumber: 431,
+                            lineNumber: 450,
                             columnNumber: 17
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/App.tsx",
-                    lineNumber: 425,
+                    lineNumber: 444,
+                    columnNumber: 13
+                }, this) : isPreview ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Preview$2f$Preview$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Preview"], {
+                    title: title,
+                    content: content
+                }, void 0, false, {
+                    fileName: "[project]/src/App.tsx",
+                    lineNumber: 460,
+                    columnNumber: 13
+                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$Editor$2f$Editor$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["Editor"], {
+                    title: title,
+                    setTitle: setTitle,
+                    content: content,
+                    setContent: setContent,
+                    onStatsUpdate: setStats,
+                    onSave: ()=>handleSave()
+                }, void 0, false, {
+                    fileName: "[project]/src/App.tsx",
+                    lineNumber: 462,
                     columnNumber: 13
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/App.tsx",
-                lineNumber: 411,
+                lineNumber: 441,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/App.tsx",
-        lineNumber: 365,
+        lineNumber: 395,
         columnNumber: 5
     }, this);
 }

@@ -5,6 +5,7 @@
   "/api/files/[...filename]/route": "/api/files/[...filename]",
   "/api/files/[filename]/route": "/api/files/[filename]",
   "/api/files/route": "/api/files",
+  "/api/system/boot/route": "/api/system/boot",
   "/api/system/browse/route": "/api/system/browse",
   "/api/zip/route": "/api/zip",
   "/page": "/"

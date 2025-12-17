@@ -2,5 +2,6 @@
   "/api/files/[...filename]/route": "app/api/files/[...filename]/route.js",
   "/api/files/[filename]/route": "app/api/files/[filename]/route.js",
   "/api/files/route": "app/api/files/route.js",
+  "/api/system/boot/route": "app/api/system/boot/route.js",
   "/page": "app/page.js"
 }

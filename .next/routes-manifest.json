@@ -69,6 +69,12 @@
       "namedRegex": "^/api/files(?:/)?$"
     },
     {
+      "page": "/api/system/boot",
+      "regex": "^/api/system/boot(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/system/boot(?:/)?$"
+    },
+    {
       "page": "/api/system/browse",
       "regex": "^/api/system/browse(?:/)?$",
       "routeKeys": {},

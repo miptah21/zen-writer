@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 52, "column": 0}, "map": {"version":3,"sources":["file:///C:/writer/app/api/system/boot/route.ts"],"sourcesContent":["import { NextResponse } from 'next/server';\r\nimport crypto from 'crypto';\r\n\r\n// Declare the global property to satisfy TypeScript\r\ndeclare global {\r\n  var serverBootId: string | undefined;\r\n}\r\n\r\nlet bootId: string;\r\n\r\nif (!global.serverBootId) {\r\n    // Generate a unique ID for this server process\r\n    global.serverBootId = crypto.randomUUID \r\n        ? crypto.randomUUID() \r\n        : Date.now().toString() + '-' + Math.random().toString(36).substring(2);\r\n}\r\nbootId = global.serverBootId;\r\n\r\nexport async function GET() {\r\n    return NextResponse.json({ bootId });\r\n}\r\n"],"names":[],"mappings":";;;;AAAA;AACA;;;AAOA,IAAI;AAEJ,IAAI,CAAC,OAAO,YAAY,EAAE;IACtB,+CAA+C;IAC/C,OAAO,YAAY,GAAG,gHAAM,CAAC,UAAU,GACjC,gHAAM,CAAC,UAAU,KACjB,KAAK,GAAG,GAAG,QAAQ,KAAK,MAAM,KAAK,MAAM,GAAG,QAAQ,CAAC,IAAI,SAAS,CAAC;AAC7E;AACA,SAAS,OAAO,YAAY;AAErB,eAAe;IAClB,OAAO,gJAAY,CAAC,IAAI,CAAC;QAAE;IAAO;AACtC"}}]
+}

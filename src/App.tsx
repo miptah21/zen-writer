@@ -8,7 +8,7 @@ import { exportMarkdown } from './utils/export';
 import { exportToPdf } from './utils/pdfExport';
 import Sidebar from './components/Sidebar/Sidebar';
 import { ConfirmModal } from './components/UI/ConfirmModal';
-import useLocalStorage from './hooks/useLocalStorage';
+
 
 function AppContent() {
   // State
@@ -25,38 +25,68 @@ function AppContent() {
   // Hydration Effect
   useEffect(() => {
     if (typeof window !== 'undefined') {
-        const savedTitle = window.localStorage.getItem('zen_title');
-        const savedContent = window.localStorage.getItem('zen_content');
-        const savedCurrentFile = window.localStorage.getItem('zen_currentFile');
-        const savedIsPreview = window.localStorage.getItem('zen_isPreview');
+        const checkBootId = async () => {
+            try {
+                // Fetch current server Boot ID
+                const res = await fetch('/api/system/boot');
+                const data = await res.json();
+                const serverBootId = data.bootId;
+                const clientBootId = window.localStorage.getItem('zen_bootId');
 
-        if (savedTitle) {
-             const val = JSON.parse(savedTitle);
-             setTitle(val);
-             lastSavedTitleRef.current = val; // SYNC!
-        }
-        if (savedContent) {
-             const val = JSON.parse(savedContent);
-             setContent(val);
-             lastSavedContentRef.current = val; // SYNC!
+                // If Boot ID mismatch (Server Restarted), clear session state
+                if (serverBootId !== clientBootId) {
+                    console.log("[Zen] Server Restart Detected. Clearing Session State.");
+                    window.localStorage.removeItem('zen_title');
+                    window.localStorage.removeItem('zen_content');
+                    window.localStorage.removeItem('zen_currentFile');
+                    // Update Boot ID
+                    window.localStorage.setItem('zen_bootId', serverBootId);
+                } else {
+                    console.log("[Zen] Same Session Detected. Restoring State.");
+                    // Restore State (Browser Refresh)
+                    const savedTitle = window.localStorage.getItem('zen_title');
+                    const savedContent = window.localStorage.getItem('zen_content');
+                    const savedCurrentFile = window.localStorage.getItem('zen_currentFile');
 
-             // FIX: Calculate stats on hydration immediately (Fixes 0 stats on refresh)
-             const text = val.trim();
-             setStats({
-                 wordCount: text ? text.split(/\s+/).length : 0,
-                 charCount: text.length
-             });
-        }
-        if (savedCurrentFile) {
-             setCurrentFile(JSON.parse(savedCurrentFile));
-        }
-        if (savedIsPreview) setIsPreview(JSON.parse(savedIsPreview));
+                    if (savedTitle) {
+                         const val = JSON.parse(savedTitle);
+                         setTitle(val);
+                         lastSavedTitleRef.current = val;
+                    }
+                    if (savedContent) {
+                         const val = JSON.parse(savedContent);
+                         setContent(val);
+                         lastSavedContentRef.current = val;
+                         // Calc stats
+                         const text = val.trim();
+                         setStats({
+                             wordCount: text ? text.split(/\s+/).length : 0,
+                             charCount: text.length
+                         });
+                    }
+                    if (savedCurrentFile) {
+                         setCurrentFile(JSON.parse(savedCurrentFile));
+                    }
+                }
+                
+                // Always restore non-document preferences
+                const savedIsPreview = window.localStorage.getItem('zen_isPreview');
+                if (savedIsPreview) setIsPreview(JSON.parse(savedIsPreview));
 
-        setIsHydrated(true); // Allow persistence to start
+                setIsHydrated(true);
+
+            } catch (e) {
+                console.warn("[Zen] Failed to check boot ID, assuming clean start", e);
+                setIsHydrated(true);
+            }
+        };
+
+        checkBootId();
     }
   }, []);
 
   // Persistence Effects
+  // [ENABLED] Doc state is persisted, but validated against Boot ID on load.
   useEffect(() => { if(isHydrated) window.localStorage.setItem('zen_title', JSON.stringify(title)); }, [title, isHydrated]);
   useEffect(() => { if(isHydrated) window.localStorage.setItem('zen_content', JSON.stringify(content)); }, [content, isHydrated]);
   useEffect(() => { if(isHydrated) window.localStorage.setItem('zen_currentFile', JSON.stringify(currentFile)); }, [currentFile, isHydrated]);
@@ -410,18 +440,7 @@ function AppContent() {
       />
       <div className="w-full max-w-[720px] mx-auto pt-[100px] px-5 relative z-10">
          
-        {isPreview ? (
-            <Preview title={title} content={content} />
-        ) : currentFile ? (
-            <Editor 
-              title={title} 
-              setTitle={setTitle}
-              content={content} 
-              setContent={setContent}
-              onStatsUpdate={setStats}
-              onSave={() => handleSave()}
-            />
-        ) : (
+        {!currentFile ? (
             <div className="flex flex-col items-center justify-center h-[60vh] text-muted opacity-50 select-none">
                 <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" className="mb-4">
                     <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
@@ -437,6 +456,17 @@ function AppContent() {
                      </button>
                 </div>
             </div>
+        ) : isPreview ? (
+            <Preview title={title} content={content} />
+        ) : (
+            <Editor 
+              title={title} 
+              setTitle={setTitle}
+              content={content} 
+              setContent={setContent}
+              onStatsUpdate={setStats}
+              onSave={() => handleSave()}
+            />
         )}
       </div>
     </MainLayout>

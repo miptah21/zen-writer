@@ -92,6 +92,15 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../../app/api/system/boot/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/system/boot">> = Specific
+  const handler = {} as typeof import("../../../app/api/system/boot/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../../app/api/system/browse/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/system/browse">> = Specific
