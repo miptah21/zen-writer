@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-color: #f9f5eb;
+    --text-color: #43403b;
+    --text-muted: #9f9b96;
+    --caret-color: #43403b;
+    --selection-bg: rgba(220, 210, 190, 0.5);
+    --header-bg: rgba(249, 245, 235, 0.9);
+    --syntax-hash: #b0a8a0;
+    --syntax-heading: #43403b;
+    --code-bg: #e9e4d9;
+    --inline-code-bg: #ece6da;
+    
+    /* Syntax Highlighting (Light/Warm) */
+    --syntax-keyword: #a626a4;
+    --syntax-string: #50a14f;
+    --syntax-comment: #9ca0a4;
+    --syntax-number: #986801;
+    --syntax-variable: #383a42;
+    --syntax-function: #4078f2;
+    --syntax-property: #e45649;
+  }
+
+  .dark {
+    --bg-color: #1e1e1e;
+    --text-color: #dcddde;
+    --text-muted: #666666;
+    --caret-color: #ffffff;
+    --selection-bg: rgba(38, 79, 120, 0.5);
+    --header-bg: rgba(30, 30, 30, 0.8);
+    --syntax-hash: #a3e635;
+    --syntax-heading: #f472b6;
+    --code-bg: rgba(255, 255, 255, 0.05);
+    --inline-code-bg: rgba(255, 255, 255, 0.1);
+
+    /* Syntax Highlighting (Dark/Dracula) */
+    --syntax-keyword: #ff79c6;
+    --syntax-string: #f1fa8c;
+    --syntax-comment: #6272a4;
+    --syntax-number: #bd93f9;
+    --syntax-variable: #f8f8f2;
+    --syntax-function: #8be9fd;
+    --syntax-property: #ff79c6;
+  }
+
+  body {
+    @apply bg-[var(--bg-color)] text-[var(--text-color)] transition-colors duration-300 font-['Inter',sans-serif];
+  }
+  /* Inline Code Styling */
+  .cm-inline-code {
+      background-color: var(--inline-code-bg);
+      border-radius: 4px;
+      padding: 2px 5px;
+      font-family: 'Inter', sans-serif;
+      color: #e2e8f0;
+  }
+
+  /* Force removal of CodeMirror outlines to fix "dotted border" issue */
+  .cm-editor, 
+  .cm-scroller, 
+  .cm-content, 
+  .cm-content:focus, 
+  .cm-line {
+      outline: none !important;
+      border: none !important;
+      box-shadow: none !important;
+  }
+  
+  .cm-focused {
+      outline: none !important;
+  }
+
+  /* Copy Button for Code Blocks */
+  .code-block-copy-btn {
+    position: absolute;
+    right: 8px; /* Slightly more inset */
+    top: 4px; 
+    z-index: 50;
+    padding: 2px 8px;
+    font-size: 0.75rem;
+    font-family: inherit;
+    color: var(--text-muted);
+    background: var(--code-bg);
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s, background 0.2s, color 0.2s;
+  }
+
+  /* Code Block Lines */
+  .cm-codeblock-line {
+      background-color: var(--code-bg); /* Full width background */
+      padding-left: 1rem !important; /* Indent code inside block */
+      padding-right: 1rem !important;
+  }
+
+  /* Round the corners of the first and last lines of the block (Trickier with just line classes, 
+     but we can try adjacent sibling selectors or just keep it square for now/user's image looked slightly rounded)
+     Actually CodeMirror renders separate divs. 
+  */
+  
+  /* Hover effects */
+  .cm-line:hover .code-block-copy-btn,
+  .group:hover .code-block-copy-btn,
+  .code-block-copy-btn:focus,
+  .code-block-copy-btn.copied {
+    opacity: 1;
+  }
+
+  .code-block-copy-btn:hover {
+    background: rgba(128, 128, 128, 0.2);
+    color: var(--text-color);
+  }
+
+  .code-block-copy-btn.copied {
+    background: #e6f4fa; /* Soft Sky */
+    color: #2c6e8f;      /* Comfy Blue Text */
+    border-color: #bfe3f2;
+    font-weight: 500;
+  }
+  
+  .dark .code-block-copy-btn.copied {
+    background: #23455c; /* Deep Calm Blue */
+    color: #a5d6f0;      /* Soft Sky Text */
+    border-color: #3e7b99;
+  }
+
+  /* Live Preview Typography */
+  .cm-live-heading-1 {
+    font-size: 2.25rem; /* 36px */
+    font-weight: 700;
+    margin-top: 1.5rem;
+    margin-bottom: 0.75rem;
+    line-height: 1.2;
+  }
+  .cm-live-heading-2 {
+    font-size: 1.875rem; /* 30px */
+    font-weight: 700;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+  .cm-live-heading-3 {
+    font-size: 1.5rem; /* 24px */
+    font-weight: 600;
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+  }
+}

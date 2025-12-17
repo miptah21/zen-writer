@@ -1,0 +1,11 @@
+{
+  "/_global-error/page": "app/_global-error/page.js",
+  "/_not-found/page": "app/_not-found/page.js",
+  "/api/config/route": "app/api/config/route.js",
+  "/api/files/[...filename]/route": "app/api/files/[...filename]/route.js",
+  "/api/files/[filename]/route": "app/api/files/[filename]/route.js",
+  "/api/files/route": "app/api/files/route.js",
+  "/api/system/browse/route": "app/api/system/browse/route.js",
+  "/api/zip/route": "app/api/zip/route.js",
+  "/page": "app/page.js"
+}
